@@ -291,16 +291,18 @@
     }
 
     /* Filter bar */
+    .filter-controls-wrapper { margin-bottom: 36px; }
     .filter-bar {
       display: flex;
       gap: 8px;
-      margin-bottom: 36px;
+      margin-bottom: 10px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       white-space: nowrap;
       padding-bottom: 4px;
     }
+    .filter-bar--secondary { margin-bottom: 14px; }
     .filter-bar::-webkit-scrollbar { display: none; }
     .filter-btn {
       background: transparent;
@@ -316,7 +318,48 @@
       flex-shrink: 0;
       border-radius: 2px;
     }
+    .filter-btn--size { font-size: 0.6rem; padding: 7px 14px; }
     .filter-btn:hover, .filter-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(184,151,90,0.08);
+    }
+    .fleet-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .fleet-count {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sort-controls { display: flex; align-items: center; gap: 6px; }
+    .sort-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    .sort-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 2px;
+    }
+    .sort-btn.active, .sort-btn:hover {
       border-color: var(--gold);
       color: var(--gold);
       background: rgba(184,151,90,0.08);
@@ -769,13 +812,30 @@
       <h2 class="section-title">Our Fleet</h2>
     </div>
   </div>
-  <div class="filter-bar" id="filter-bar">
-    <button class="filter-btn active" data-category="all">All Vessels</button>
-    <button class="filter-btn" data-category="Day Boat">Day Boats</button>
-    <button class="filter-btn" data-category="Speedboat">Speedboats</button>
-    <button class="filter-btn" data-category="Flybridge Yacht">Flybridge Yachts</button>
-    <button class="filter-btn" data-category="Superyacht">Superyachts</button>
-    <button class="filter-btn" data-category="Price on Request">Price on Request</button>
+  <div class="filter-controls-wrapper">
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-btn active" data-category="all">All Vessels</button>
+      <button class="filter-btn" data-category="Day Boat">Day Boats</button>
+      <button class="filter-btn" data-category="Speedboat">Speedboats</button>
+      <button class="filter-btn" data-category="Flybridge">Flybridge Yachts</button>
+      <button class="filter-btn" data-category="Superyacht">Superyachts</button>
+    </div>
+    <div class="filter-bar filter-bar--secondary" id="size-filter-bar">
+      <button class="filter-btn filter-btn--size active" data-size="all">All Sizes</button>
+      <button class="filter-btn filter-btn--size" data-size="under50">Under 50ft</button>
+      <button class="filter-btn filter-btn--size" data-size="50to70">50–70ft</button>
+      <button class="filter-btn filter-btn--size" data-size="70to90">70–90ft</button>
+      <button class="filter-btn filter-btn--size" data-size="90plus">90ft+</button>
+    </div>
+    <div class="fleet-meta-bar">
+      <span id="fleet-count" class="fleet-count"></span>
+      <div class="sort-controls">
+        <span class="sort-label">Sort</span>
+        <button class="sort-btn active" id="sort-default" data-sort="default">Default</button>
+        <button class="sort-btn" id="sort-az" data-sort="az">A → Z</button>
+        <button class="sort-btn" id="sort-za" data-sort="za">Z → A</button>
+      </div>
+    </div>
   </div>
   <div id="fleet-loading"></div>
   <div id="fleet-error">Unable to load fleet data. <a href="#contact" style="color:var(--gold)">Contact us</a> for availability.</div>
@@ -1027,7 +1087,7 @@ function getCategory(row) {
   if (cat) return cat;
   const len = parseInt(row['Length (ft)'] || row.len || '0');
   if (len < 40) return 'Day Boat';
-  if (len < 55) return 'Flybridge Yacht';
+  if (len < 55) return 'Flybridge';
   return 'Superyacht';
 }
 
@@ -1129,19 +1189,45 @@ function showSkeletons(count = 6) {
 
 let allVessels = [];
 let activeFilter = 'all';
+let activeSize = 'all';
+let activeSort = 'default';
+
+function getVesselLen(r) {
+  return parseInt(r['Length (ft)'] || r.len || '0') || 0;
+}
+
+function matchesSize(r) {
+  if (activeSize === 'all') return true;
+  const len = getVesselLen(r);
+  if (activeSize === 'under50') return len > 0 && len < 50;
+  if (activeSize === '50to70') return len >= 50 && len <= 70;
+  if (activeSize === '70to90') return len > 70 && len <= 90;
+  if (activeSize === '90plus') return len > 90;
+  return true;
+}
 
 function renderFleet(vessels) {
   const grid = document.getElementById('fleet-grid');
   grid.innerHTML = '';
-  const filtered = activeFilter === 'all'
-    ? vessels
-    : vessels.filter(r => {
-        if (activeFilter === 'Price on Request') {
-          const p = (r.price || r['Price Note'] || r['4 hr Rate'] || '').toLowerCase();
-          return p.includes('request') || p.includes('por') || (!r['4 hr Rate'] && !r['4hr Rate'] && !r.price);
-        }
-        return getCategory(r) === activeFilter;
-      });
+  let filtered = vessels.filter(r => {
+    const catOk = activeFilter === 'all' || getCategory(r) === activeFilter;
+    return catOk && matchesSize(r);
+  });
+  if (activeSort === 'az') {
+    filtered = filtered.slice().sort((a, b) => {
+      const na = (a['Vessel Name'] || a.name || '').toLowerCase();
+      const nb = (b['Vessel Name'] || b.name || '').toLowerCase();
+      return na.localeCompare(nb);
+    });
+  } else if (activeSort === 'za') {
+    filtered = filtered.slice().sort((a, b) => {
+      const na = (a['Vessel Name'] || a.name || '').toLowerCase();
+      const nb = (b['Vessel Name'] || b.name || '').toLowerCase();
+      return nb.localeCompare(na);
+    });
+  }
+  const countEl = document.getElementById('fleet-count');
+  if (countEl) countEl.textContent = `Showing ${filtered.length} of ${vessels.length} vessel${vessels.length !== 1 ? 's' : ''}`;
   if (!filtered.length) {
     grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:0.8rem;letter-spacing:0.1em">No vessels found in this category.</p>';
   } else {
@@ -1188,9 +1274,9 @@ function renderStaticFallback() {
     { name: 'Sunseeker',             slug: '',            category: 'Superyacht',  len: '90',  type: 'Sunseeker',            capacity: '',           price: 'Starting at $4,000 / 4 hrs' },
     { name: 'SWWC',                  slug: 'swwc',        category: 'Superyacht',  len: '94',  type: 'Sunseeker',            capacity: '13 guests',  price: 'Starting at $4,850 / 4 hrs' },
     { name: 'Leopard Sport',         slug: 'leopard',     category: 'Superyacht',  len: '102', type: 'Leopard',              capacity: '13 guests',  price: 'Starting at $5,100 / 4 hrs' },
-    { name: 'Hostage',               slug: 'hostage',  category: 'Price on Request', len: '55', type: 'Vandutch',         capacity: '',           price: 'Price on Request' },
+    { name: 'Hostage',               slug: 'hostage',     category: 'Flybridge',   len: '55',  type: 'Vandutch',             capacity: '',           price: 'Price on Request' },
     { name: 'Azure',                 slug: 'azure',       category: 'Superyacht',  len: '84',  type: 'Azimut',               capacity: '',           price: 'Starting at $3,700 / 4 hrs' },
-    { name: 'Playhouse',             slug: 'playhouse',  category: 'Price on Request', len: '70', type: 'Sunseeker Manhattan', capacity: '',        price: 'Price on Request' },
+    { name: 'Playhouse',             slug: 'playhouse',   category: 'Flybridge',   len: '70',  type: 'Sunseeker Manhattan',  capacity: '',           price: 'Price on Request' },
     { name: 'San Lorenzo',           slug: 'sanlorenzo',  category: 'Superyacht',  len: '97',  type: 'San Lorenzo',          capacity: '',           price: 'Starting at $6,500 / 4 hrs' },
     { name: 'Azimut Fly',            slug: 'azimut105',   category: 'Superyacht',  len: '105', type: 'Azimut',               capacity: '',           price: 'Starting at $6,000 / 4 hrs' },
     { name: 'Sunseeker 28M',         slug: 'sunseeker96', category: 'Superyacht',  len: '96',  type: 'Sunseeker',            capacity: '',           price: 'Starting at $5,500 / 4 hrs' },
@@ -1202,13 +1288,13 @@ function renderStaticFallback() {
     { name: 'Prestige',              slug: 'prestige65',  category: 'Flybridge',   len: '65',  type: 'Prestige',             capacity: '13 guests',  price: 'Price on Request' },
     { name: 'Azimut',                slug: 'azimut64',    category: 'Flybridge',   len: '64',  type: 'Azimut',               capacity: '',           price: 'Starting at $3,100 / 4 hrs' },
     { name: 'Galeon Fly',            slug: 'galeon',      category: 'Flybridge',   len: '53',  type: 'Galeon',               capacity: '',           price: 'Starting at $2,800 / 4 hrs' },
-    { name: 'Wally',                 slug: 'wally',category: 'Price on Request', len: '85', type: 'Wally',            capacity: '',           price: 'Price on Request' },
+    { name: 'Wally',                 slug: 'wally',       category: 'Superyacht',  len: '85',  type: 'Wally',                capacity: '',           price: 'Price on Request' },
     { name: 'Ferretti',              slug: 'ferretti',            category: 'Superyacht',  len: '80',  type: 'Ferretti',             capacity: '',           price: 'Starting at $5,300 / 4 hrs' },
     { name: 'Money Waves',           slug: 'moneywaves',  category: 'Flybridge',   len: '68',  type: 'Motor Yacht',          capacity: '13 guests',  price: 'Starting at $1,900 / 4 hrs' },
     { name: 'A Yacht',               slug: 'ayacht',      category: 'Flybridge',   len: '60',  type: 'Motor Yacht',          capacity: '',           price: 'Price on Request' },
     { name: 'Fairline',              slug: 'fairline50',  category: 'Day Boat',    len: '50',  type: 'Fairline',             capacity: '13 guests',  price: 'Price on Request' },
     { name: 'Bearpaw',               slug: 'bearpaw',     category: 'Superyacht',  len: '106', type: 'Superyacht',           capacity: '',           price: 'Price on Request' },
-    { name: 'Allegra',               slug: 'allegra',     category: 'Price on Request', len: '65', type: 'Azimut',           capacity: '',           price: 'Price on Request' },
+    { name: 'Allegra',               slug: 'allegra',     category: 'Flybridge',   len: '65',  type: 'Azimut',               capacity: '',           price: 'Price on Request' },
     { name: 'Back To The Future',    slug: 'btf',  category: 'Day Boat',    len: '45',  type: 'Silverton',            capacity: '',           price: 'Starting at $1,300 / 4 hrs' },
     { name: 'Crownline',             slug: '',            category: 'Day Boat',    len: '26',  type: 'Crownline',            capacity: '',           price: 'Price on Request' },
     { name: 'Sea Ray Outrage',       slug: 'searayoutrage', category: 'Flybridge',   len: '70',  type: 'Sea Ray',              capacity: '',           price: 'Price on Request' },
@@ -1245,14 +1331,34 @@ function renderStaticFallback() {
   renderFleet(staticBoats);
 }
 
-// Filter buttons
+// Category filter buttons
 document.getElementById('filter-bar').addEventListener('click', e => {
-  const btn = e.target.closest('.filter-btn');
+  const btn = e.target.closest('.filter-btn[data-category]');
   if (!btn) return;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#filter-bar .filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   activeFilter = btn.dataset.category;
   renderFleet(allVessels);
+});
+
+// Size filter buttons
+document.getElementById('size-filter-bar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn--size');
+  if (!btn) return;
+  document.querySelectorAll('#size-filter-bar .filter-btn--size').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeSize = btn.dataset.size;
+  renderFleet(allVessels);
+});
+
+// Sort buttons
+document.querySelectorAll('.sort-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeSort = btn.dataset.sort;
+    renderFleet(allVessels);
+  });
 });
 
 loadFleet();
