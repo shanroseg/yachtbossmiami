@@ -337,7 +337,23 @@
       text-transform: uppercase;
       color: var(--muted);
     }
-    .sort-controls { display: flex; align-items: center; gap: 6px; }
+    .fleet-meta-bar { gap: 16px; }
+    .fleet-count { flex-shrink: 0; }
+    .sort-controls {
+      display: flex; align-items: center; gap: 6px;
+      min-width: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+    .sort-controls::-webkit-scrollbar { display: none; }
+    .sort-label, .sort-btn { flex-shrink: 0; }
+    @media (max-width: 900px) {
+      .fleet-meta-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .sort-controls { width: 100%; }
+    }
     .sort-label {
       font-family: 'Montserrat', sans-serif;
       font-size: 0.55rem;
@@ -831,9 +847,12 @@
       <span id="fleet-count" class="fleet-count"></span>
       <div class="sort-controls">
         <span class="sort-label">Sort</span>
-        <button class="sort-btn active" id="sort-default" data-sort="default">Default</button>
-        <button class="sort-btn" id="sort-az" data-sort="az">A → Z</button>
-        <button class="sort-btn" id="sort-za" data-sort="za">Z → A</button>
+        <button class="sort-btn active" id="sort-size-desc" data-sort="size-desc">Size: Large → Small</button>
+        <button class="sort-btn" id="sort-size-asc" data-sort="size-asc">Size: Small → Large</button>
+        <button class="sort-btn" id="sort-az" data-sort="az">Name: A → Z</button>
+        <button class="sort-btn" id="sort-za" data-sort="za">Name: Z → A</button>
+        <button class="sort-btn" id="sort-price-asc" data-sort="price-asc">Price: Low → High</button>
+        <button class="sort-btn" id="sort-price-desc" data-sort="price-desc">Price: High → Low</button>
       </div>
     </div>
   </div>
@@ -1194,10 +1213,32 @@ function showSkeletons(count = 6) {
 let allVessels = [];
 let activeFilter = 'all';
 let activeSize = 'all';
-let activeSort = 'default';
+let activeSort = 'size-desc';
 
 function getVesselLen(r) {
   return parseInt(r['Length (ft)'] || r.len || '0') || 0;
+}
+
+function getVesselName(r) {
+  return (r['Vessel Name'] || r.name || '').toLowerCase();
+}
+
+// Numeric starting price from "Starting at $X,XXX / 4 hrs"; 0 = Price on Request / none
+function getVesselPrice(r) {
+  const text = r.hasOwnProperty('slug') ? (r.price || '') : formatPrice(r);
+  const m = text.match(/\$\s*([\d,]+(?:\.\d+)?)/);
+  return m ? parseFloat(m[1].replace(/,/g, '')) || 0 : 0;
+}
+
+// Sort by a numeric key; vessels with no value (0) always go to the end
+function sortByNumber(list, key, dir) {
+  return list.slice().sort((a, b) => {
+    const va = key(a), vb = key(b);
+    if (!va && !vb) return getVesselName(a).localeCompare(getVesselName(b));
+    if (!va) return 1;
+    if (!vb) return -1;
+    return dir === 'asc' ? va - vb : vb - va;
+  });
 }
 
 function matchesSize(r) {
@@ -1217,18 +1258,18 @@ function renderFleet(vessels) {
     const catOk = activeFilter === 'all' || getCategory(r) === activeFilter;
     return catOk && matchesSize(r);
   });
-  if (activeSort === 'az') {
-    filtered = filtered.slice().sort((a, b) => {
-      const na = (a['Vessel Name'] || a.name || '').toLowerCase();
-      const nb = (b['Vessel Name'] || b.name || '').toLowerCase();
-      return na.localeCompare(nb);
-    });
+  if (activeSort === 'size-desc') {
+    filtered = sortByNumber(filtered, getVesselLen, 'desc');
+  } else if (activeSort === 'size-asc') {
+    filtered = sortByNumber(filtered, getVesselLen, 'asc');
+  } else if (activeSort === 'az') {
+    filtered = filtered.slice().sort((a, b) => getVesselName(a).localeCompare(getVesselName(b)));
   } else if (activeSort === 'za') {
-    filtered = filtered.slice().sort((a, b) => {
-      const na = (a['Vessel Name'] || a.name || '').toLowerCase();
-      const nb = (b['Vessel Name'] || b.name || '').toLowerCase();
-      return nb.localeCompare(na);
-    });
+    filtered = filtered.slice().sort((a, b) => getVesselName(b).localeCompare(getVesselName(a)));
+  } else if (activeSort === 'price-asc') {
+    filtered = sortByNumber(filtered, getVesselPrice, 'asc');
+  } else if (activeSort === 'price-desc') {
+    filtered = sortByNumber(filtered, getVesselPrice, 'desc');
   }
   const countEl = document.getElementById('fleet-count');
   if (countEl) countEl.textContent = `Showing ${filtered.length} of ${vessels.length} vessel${vessels.length !== 1 ? 's' : ''}`;
