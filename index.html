@@ -502,15 +502,16 @@
     }
     .vessel-card-subtitle {
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.6rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: rgba(184,151,90,0.75);
+      color: var(--gold);
+      text-shadow: 0 1px 8px rgba(0,0,0,0.5);
       margin-bottom: 8px;
     }
     .vessel-card-specs {
-      display: flex;
+      display: none;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 10px;
@@ -732,12 +733,13 @@
       .vessel-card {
         aspect-ratio: 3/2;
         min-height: 260px;
-        border-radius: 12px;
+        border-radius: 2px;
         border-color: rgba(184,151,90,0.15);
       }
       .vessel-card-name {
         font-size: clamp(1.1rem, 5vw, 1.4rem);
       }
+      .vessel-card-subtitle { font-size: 0.78rem; }
       .vessel-card-cta { opacity: 1; }
       /* Touch press state */
       .vessel-card:active { transform: scale(0.98); transition: transform 0.1s; }
@@ -770,7 +772,7 @@
 
     @media (max-width: 480px) {
       .hero-title { font-size: 1.6rem; }
-      .vessel-card { border-radius: 10px; }
+      .vessel-card { border-radius: 2px; }
     }
   </style>
 </head>
@@ -1333,7 +1335,7 @@ function renderStaticFallback() {
     { name: 'Galeon Fly',             slug: 'galeon',       category: 'Flybridge',   len: '53',  type: 'Galeon',               capacity: '13 guests',  price: 'Starting at $2,800 / 4 hrs' },
     { name: 'Wally',                  slug: 'wally',        category: 'Superyacht',  len: '85',  type: 'Wally',                capacity: '13 guests',  price: 'Price on Request' },
     { name: 'Ferretti',               slug: 'ferretti',     category: 'Superyacht',  len: '80',  type: 'Ferretti',             capacity: '13 guests',  price: 'Starting at $5,300 / 4 hrs' },
-    { name: 'Money Waves',            slug: 'moneywaves',   category: 'Flybridge',   len: '68',  type: 'Motor Yacht',          capacity: '13 guests',  price: 'Starting at $1,900 / 4 hrs' },
+    { name: 'Money Waves',            slug: 'moneywaves',   category: 'Flybridge',   len: '68',  type: 'Sunseeker',            capacity: '13 guests',  price: 'Starting at $1,900 / 4 hrs' },
     { name: 'A Yacht',                slug: 'ayacht',       category: 'Flybridge',   len: '60',  type: 'Motor Yacht',          capacity: '13 guests',  price: 'Price on Request' },
     { name: 'Fairline',               slug: 'fairline50',   category: 'Flybridge',   len: '50',  type: 'Fairline',             capacity: '13 guests',  price: 'Starting at $1,000 / 4 hrs' },
     { name: 'Bearpaw',                slug: 'bearpaw',      category: 'Superyacht',  len: '106', type: 'Superyacht',           capacity: '13 guests',  price: 'Price on Request' },
