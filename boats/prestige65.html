@@ -73,7 +73,7 @@
       font-size: clamp(3rem, 7vw, 5.5rem);
       font-weight: 500; color: #fff; line-height: 1.0; margin-bottom: 10px;
     }
-    .boat-subtitle { font-size: 0.8rem; letter-spacing: 0.08em; color: rgba(232,224,208,0.6); }
+    .boat-subtitle { font-size: 1.2rem; letter-spacing: 0.08em; color: rgba(232,224,208,0.8); }
 
 
     /* CONTENT AREA */
@@ -105,7 +105,7 @@
       font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
       color: var(--gold); margin: 28px 0 14px; font-weight: 600;
     }
-    .features-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .features-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
     .feature-item {
       display: flex; align-items: center; gap: 10px;
       font-size: 0.75rem; letter-spacing: 0.04em; font-weight: 600;
@@ -184,7 +184,7 @@
     .gallery-section { max-width: 1200px; margin: 0 auto; padding: 40px 48px 80px; }
     .gallery-eyebrow {
       font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 12px; font-weight: 600;
+      color: var(--gold); margin-bottom: 20px; font-weight: 600;
     }
     .gallery-heading {
       font-family: 'Cormorant Garamond', serif;
@@ -277,7 +277,7 @@
         background: linear-gradient(to bottom, rgba(8,9,12,0.05) 0%, rgba(8,9,12,0.5) 65%, rgba(8,9,12,1) 100%);
       }
       .boat-title { font-size: clamp(1.8rem, 8vw, 3rem); }
-      .boat-subtitle { font-size: 0.72rem; }
+      .boat-subtitle { font-size: 1rem; }
 
 
       /* Content */
@@ -388,7 +388,6 @@
 <!-- GALLERY -->
 <div class="gallery-section">
   <p class="gallery-eyebrow">Photo Gallery</p>
-  <h2 class="gallery-heading">The Vessel</h2>
   <div class="gallery-grid" id="gallery-grid">
     <!-- populated by JS -->
   </div>
@@ -591,7 +590,7 @@ function buildFeatures(features) {
 buildGallery(['prestige65-01.jpg', 'prestige65-02.jpg', 'prestige65-03.jpg', 'prestige65-04.jpg', 'prestige65-05.jpg', 'prestige65-06.jpg', 'prestige65-07.jpg', 'prestige65-08.jpg', 'prestige65-09.jpg', 'prestige65-10.jpg', 'prestige65-11.jpg', 'prestige65-12.jpg', 'prestige65-13.jpg', 'prestige65-14.jpg', 'prestige65-15.jpg', 'prestige65-16.jpg', 'prestige65-17.jpg', 'prestige65-18.jpg', 'prestige65-19.jpg', 'prestige65-20.jpg', 'prestige65-21.jpg', 'prestige65-22.jpg', 'prestige65-23.jpg', 'prestige65-24.jpg', 'prestige65-25.jpg', 'prestige65-26.jpg', 'prestige65-27.jpg', 'prestige65-28.jpg', 'prestige65-29.jpg', 'prestige65-30.jpg', 'prestige65-31.jpg', 'prestige65-32.jpg'], '65ft_prestige');
 buildFeatures(['Flybridge Dining & Sunpads', 'Bow Lounge', 'Inflatable Sea Pool', 'Panoramic Salon', 'Full Galley', 'Captain Included']);
 buildSidebarSpecs([['Type', 'Prestige'], ['Length', "65'"], ['Guests', '13']]);
-buildPricing({}, true);
+buildPricing({'4hr': '$1,900'}, false);
 </script>
 <!-- FOOTER -->
 <footer>
