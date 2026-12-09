@@ -710,6 +710,12 @@
     @media (max-width: 768px) {
       /* Nav */
       nav { padding: 16px 20px; }
+      .nav-logo {
+        font-size: clamp(1.5rem, 7.2vw, 1.85rem);
+        letter-spacing: 0.1em;
+        transition: font-size 0.3s ease, letter-spacing 0.3s ease;
+      }
+      nav.scrolled .nav-logo { font-size: 1.3rem; letter-spacing: 0.12em; }
       .nav-links, .nav-cta { display: none; }
       .nav-menu-btn { display: flex; }
 
@@ -718,14 +724,10 @@
       .hero-title { font-size: clamp(1.6rem, 7vw, 2.4rem); }
       .hero-tagline { font-size: 0.6rem; letter-spacing: 0.15em; }
 
-      /* Stats — 2×2 grid with correct borders */
-      .stats-bar { flex-wrap: wrap; }
-      .stat-item { min-width: 50%; max-width: none; border-right: none; border-bottom: 1px solid var(--border); }
-      .stat-item:nth-child(odd) { border-right: 1px solid var(--border); }
-      .stat-item:nth-last-child(-n+2):not(.stat-item:nth-child(odd) ~ .stat-item) { border-bottom: none; }
-      .stat-item:last-child { border-bottom: none; }
-      /* Fix: last row (3rd and 4th items) no bottom border */
-      .stat-item:nth-child(3), .stat-item:nth-child(4) { border-bottom: none; }
+      /* Stats — compact single row */
+      .stat-item { max-width: none; padding: 10px 4px; }
+      .stat-number { font-size: 1.1rem; }
+      .stat-label { font-size: 0.45rem; letter-spacing: 0.12em; margin-top: 4px; }
 
       /* Fleet */
       #fleet { padding: 40px 16px 60px; }
@@ -733,7 +735,7 @@
       .vessel-card {
         aspect-ratio: 3/2;
         min-height: 260px;
-        border-radius: 2px;
+        border-radius: 0;
         border: none;
       }
       .vessel-card-name {
@@ -772,7 +774,7 @@
 
     @media (max-width: 480px) {
       .hero-title { font-size: 1.6rem; }
-      .vessel-card { border-radius: 2px; }
+      .vessel-card { border-radius: 0; }
     }
   </style>
 </head>
