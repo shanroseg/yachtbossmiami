@@ -1082,12 +1082,16 @@ function cleanVesselName(name, lenFt) {
   return name;
 }
 
+// Category is decided by length so every boat lands in the right filter:
+// under 45ft = Day Boat, 45–79ft = Flybridge, 80ft+ = Superyacht.
+// Speedboats keep their own category; boats with no length use the listed one.
 function getCategory(row) {
   const cat = (row['Category'] || row.category || '').trim();
-  if (cat) return cat;
-  const len = parseInt(row['Length (ft)'] || row.len || '0');
-  if (len < 40) return 'Day Boat';
-  if (len < 55) return 'Flybridge';
+  if (cat === 'Speedboat') return cat;
+  const len = parseInt(row['Length (ft)'] || row.len || '0') || 0;
+  if (!len) return cat || 'Day Boat';
+  if (len < 45) return 'Day Boat';
+  if (len < 80) return 'Flybridge';
   return 'Superyacht';
 }
 
@@ -1259,13 +1263,13 @@ function renderStaticFallback() {
     { name: 'Sea Ray 240 Sundeck',   slug: '',            category: 'Day Boat',    len: '26',  type: 'Sea Ray',              capacity: '11 guests',  price: 'Starting at $750 / 4 hrs' },
     { name: 'Regal',                 slug: '',            category: 'Day Boat',    len: '36',  type: 'Regal',                capacity: '',           price: 'Starting at $800 / 4 hrs' },
     { name: 'Sundancer',             slug: '',            category: 'Day Boat',    len: '44',  type: 'Sea Ray',              capacity: '',           price: 'Starting at $1,000 / 4 hrs' },
-    { name: 'Sea Ray Swayluxx',      slug: '',            category: 'Day Boat',    len: '50',  type: 'Sea Ray',              capacity: '',           price: 'Starting at $1,000 / 4 hrs' },
+    { name: 'Sea Ray Swayluxx',      slug: '',            category: 'Flybridge',    len: '50',  type: 'Sea Ray',              capacity: '',           price: 'Starting at $1,000 / 4 hrs' },
     { name: 'Formula',               slug: '',            category: 'Day Boat',    len: '40',  type: 'Formula',              capacity: '',           price: 'Starting at $1,000 / 4 hrs' },
     { name: 'Avanti',                slug: '',            category: 'Speedboat',   len: '40',  type: 'Avanti',               capacity: '',           price: 'Starting at $1,000 / 4 hrs' },
     { name: 'Catalaya',              slug: 'catalaya',    category: 'Flybridge',   len: '55',  type: 'Fairline',             capacity: '',           price: 'Price on Request' },
     { name: 'Sea Daze',              slug: '',            category: 'Flybridge',   len: '',    type: 'Sea Ray',              capacity: '',           price: 'Starting at $1,500 / 4 hrs' },
     { name: 'Summer Girl',           slug: 'summergirl', category: 'Flybridge',   len: '50',  type: 'Luxury Yacht',         capacity: '',           price: 'Starting at $1,600 / 4 hrs' },
-    { name: 'Remedy',                slug: 'remedy',      category: 'Flybridge',   len: '',    type: 'Cruiser Sport Fly',    capacity: '',           price: 'Starting at $1,700 / 4 hrs' },
+    { name: 'Remedy',                slug: 'remedy',      category: 'Flybridge',   len: '50',    type: 'Cruiser Sport Fly',    capacity: '',           price: 'Starting at $1,700 / 4 hrs' },
     { name: 'Absolute',              slug: 'absolute',    category: 'Flybridge',   len: '60',  type: 'Disco / Entertainment',capacity: '',           price: 'Starting at $2,300 / 4 hrs' },
     { name: 'Vention',               slug: 'vention',     category: 'Flybridge',   len: '55',  type: 'Azimut',               capacity: '',           price: 'Starting at $1,900 / 4 hrs' },
     { name: 'Thales',                slug: 'thales',      category: 'Flybridge',   len: '57',  type: 'Azimut',               capacity: '',           price: 'Starting at $1,800 / 4 hrs' },
@@ -1282,7 +1286,7 @@ function renderStaticFallback() {
     { name: 'Sunseeker 28M',         slug: 'sunseeker96', category: 'Superyacht',  len: '96',  type: 'Sunseeker',            capacity: '',           price: 'Starting at $5,500 / 4 hrs' },
     { name: 'Princess',              slug: 'princess88',  category: 'Superyacht',  len: '88',  type: 'Princess',             capacity: '',           price: 'Starting at $4,000 / 4 hrs' },
     { name: 'Sunseeker',             slug: 'sunseeker80', category: 'Superyacht',  len: '80',  type: 'Sunseeker',            capacity: '',           price: 'Starting at $3,600 / 4 hrs' },
-    { name: 'Sunseeker',             slug: 'sunseeker76', category: 'Superyacht',  len: '76',  type: 'Sunseeker',            capacity: '',           price: 'Starting at $4,400 / 4 hrs' },
+    { name: 'Sunseeker',             slug: 'sunseeker76', category: 'Flybridge',  len: '76',  type: 'Sunseeker',            capacity: '',           price: 'Starting at $4,400 / 4 hrs' },
     { name: 'Azimut S7',             slug: 'azimuts7',    category: 'Flybridge',   len: '72',  type: 'Azimut',               capacity: '',           price: 'Starting at $4,200 / 4 hrs' },
     { name: 'Azimut',                slug: '',            category: 'Flybridge',   len: '65',  type: 'Azimut',               capacity: '',           price: 'Starting at $1,900 / 4 hrs' },
     { name: 'Prestige',              slug: 'prestige65',  category: 'Flybridge',   len: '65',  type: 'Prestige',             capacity: '13 guests',  price: 'Price on Request' },
@@ -1292,16 +1296,16 @@ function renderStaticFallback() {
     { name: 'Ferretti',              slug: 'ferretti',            category: 'Superyacht',  len: '80',  type: 'Ferretti',             capacity: '',           price: 'Starting at $5,300 / 4 hrs' },
     { name: 'Money Waves',           slug: 'moneywaves',  category: 'Flybridge',   len: '68',  type: 'Motor Yacht',          capacity: '13 guests',  price: 'Starting at $1,900 / 4 hrs' },
     { name: 'A Yacht',               slug: 'ayacht',      category: 'Flybridge',   len: '60',  type: 'Motor Yacht',          capacity: '',           price: 'Price on Request' },
-    { name: 'Fairline',              slug: 'fairline50',  category: 'Day Boat',    len: '50',  type: 'Fairline',             capacity: '13 guests',  price: 'Price on Request' },
+    { name: 'Fairline',              slug: 'fairline50',  category: 'Flybridge',    len: '50',  type: 'Fairline',             capacity: '13 guests',  price: 'Price on Request' },
     { name: 'Bearpaw',               slug: 'bearpaw',     category: 'Superyacht',  len: '106', type: 'Superyacht',           capacity: '',           price: 'Price on Request' },
     { name: 'Allegra',               slug: 'allegra',     category: 'Flybridge',   len: '65',  type: 'Azimut',               capacity: '',           price: 'Price on Request' },
-    { name: 'Back To The Future',    slug: 'btf',  category: 'Day Boat',    len: '45',  type: 'Silverton',            capacity: '',           price: 'Starting at $1,300 / 4 hrs' },
+    { name: 'Back To The Future',    slug: 'btf',  category: 'Flybridge',    len: '45',  type: 'Silverton',            capacity: '',           price: 'Starting at $1,300 / 4 hrs' },
     { name: 'Crownline',             slug: '',            category: 'Day Boat',    len: '26',  type: 'Crownline',            capacity: '',           price: 'Price on Request' },
     { name: 'Sea Ray Outrage',       slug: 'searayoutrage', category: 'Flybridge',   len: '70',  type: 'Sea Ray',              capacity: '',           price: 'Price on Request' },
     { name: 'Stamos Bien',           slug: 'stamosbien',  category: 'Superyacht',  len: '110', type: 'Maiora',               capacity: '13 guests',  price: 'Price on Request' },
     { name: 'Churri',                slug: 'churri',      category: 'Superyacht',  len: '90',  type: 'Leopard',              capacity: '',           price: 'Starting at $3,500 / 4 hrs' },
     { name: 'Sea Ray',               slug: 'searay65',    category: 'Flybridge',   len: '65',  type: 'Sea Ray',              capacity: '',           price: 'Starting at $1,200 / 4 hrs' },
-    { name: 'Sunseeker',             slug: 'sunseeker75', category: 'Superyacht',  len: '75', type: 'Sunseeker',            capacity: '',           price: 'Starting at $1,800 / 4 hrs' },
+    { name: 'Sunseeker',             slug: 'sunseeker75', category: 'Flybridge',  len: '75', type: 'Sunseeker',            capacity: '',           price: 'Starting at $1,800 / 4 hrs' },
     { name: 'Bayliner',              slug: '',            category: 'Day Boat',    len: '26',  type: 'Bayliner',             capacity: '11 guests',  price: 'Starting at $540 / 4 hrs' },
     { name: 'Hurricane',             slug: '',            category: 'Day Boat',    len: '26',  type: 'Hurricane',            capacity: '11 guests',  price: 'Starting at $480 / 4 hrs' },
     { name: 'Wellcraft',             slug: '',            category: 'Day Boat',    len: '30',  type: 'Wellcraft',            capacity: '12 guests',  price: 'Starting at $560 / 4 hrs' },
@@ -1309,9 +1313,9 @@ function renderStaticFallback() {
     { name: 'Monterey Blue',         slug: '',            category: 'Day Boat',    len: '37',  type: 'Monterey',             capacity: '13 guests',  price: 'Starting at $580 / 4 hrs' },
     { name: 'Cruiser',               slug: '',            category: 'Day Boat',    len: '37',  type: 'Cruiser',              capacity: '13 guests',  price: 'Starting at $580 / 4 hrs' },
     { name: 'Sundancer',             slug: '',            category: 'Day Boat',    len: '37',  type: 'Sea Ray Sundancer',    capacity: '13 guests',  price: 'Starting at $640 / 4 hrs' },
-    { name: 'Regal',                 slug: '',            category: 'Flybridge',   len: '42',  type: 'Regal',                capacity: '13 guests',  price: 'Starting at $790 / 4 hrs' },
+    { name: 'Regal',                 slug: '',            category: 'Day Boat',   len: '42',  type: 'Regal',                capacity: '13 guests',  price: 'Starting at $790 / 4 hrs' },
     { name: 'Doral Hawaii',          slug: '',            category: 'Day Boat',    len: '42',  type: 'Doral',                capacity: '13 guests',  price: 'Starting at $745 / 4 hrs' },
-    { name: 'Sundancer 2',           slug: '',            category: 'Flybridge',   len: '44',  type: 'Sea Ray Sundancer',    capacity: '13 guests',  price: 'Starting at $720 / 4 hrs' },
+    { name: 'Sundancer 2',           slug: '',            category: 'Day Boat',   len: '44',  type: 'Sea Ray Sundancer',    capacity: '13 guests',  price: 'Starting at $720 / 4 hrs' },
     { name: 'Azimut',                slug: '',            category: 'Flybridge',   len: '45',  type: 'Azimut',               capacity: '13 guests',  price: 'Starting at $1,170 / 4 hrs' },
     { name: 'Maxum',                 slug: '',            category: 'Flybridge',   len: '46',  type: 'Maxum',                capacity: '13 guests',  price: 'Starting at $803 / 4 hrs' },
     { name: 'Cranchi',               slug: '',            category: 'Flybridge',   len: '48',  type: 'Cranchi',              capacity: '13 guests',  price: 'Starting at $765 / 4 hrs' },
